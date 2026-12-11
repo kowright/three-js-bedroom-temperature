@@ -29,68 +29,61 @@ let lastRoomTelemetryAt = null;
 let isStale = false;
 
 let simBtnEl = null;
+let simTimerId = null;
 
 
-//#region Client Callbacks
+////#region Client Callbacks
+//const isHttpsPage = window.location.protocol === 'https:';
+//const isInsecureWs = BROKER_URL.startsWith('ws://');
+//const shouldConnectMqtt = Boolean(BROKER_URL) && !(isHttpsPage && isInsecureWs);
+//console.log("should connect mqtt " + shouldConnectMqtt);
+//if (shouldConnectMqtt) {
+//    const client = mqtt.connect(BROKER_URL, {
+//        clientId: `bedroom_twin_${Math.random().toString(16).slice(2, 8)}`,
+//        reconnectPeriod: 1500,
+//        clean: true,
+//    });
 
-const client = mqtt.connect(BROKER_URL, {
-    clientId: `three_ws_test_${Math.random().toString(16).slice(2, 8)}`,
-    reconnectPeriod: 1500,
-    clean: true,
-});
+//    client.on('connect', () => {
+//        console.log('Connected to MQTT over WebSockets:', BROKER_URL);
+//        client.subscribe(TOPIC, (err) => {
+//            if (err) {
+//                console.error('Subscribe error:', err);
+//            } else {
+//                console.log('Subscribed to:', TOPIC);
+//            }
+//        });
+//    });
 
-client.on('connect', () => {
-    console.log('Connected to MQTT over WebSockets:', BROKER_URL);
-    client.subscribe(TOPIC, (err) => {
-        if (err) {
-            console.error('Subscribe error:', err);
-        } else {
-            console.log('Subscribed to:', TOPIC);
-        }
-    });
-});
+//    client.on('message', (topic, payload) => {
+//        console.log('MQTT message on', topic, ':', payload.toString());
 
-client.on('message', (topic, payload) => {
-    console.log('MQTT message on', topic, ':', payload.toString());
+//        try {
+//            const data = JSON.parse(payload.toString());
+//            if (!data || typeof data.value !== 'number') return;
 
-    try {
-        const data = JSON.parse(payload.toString());
-        if (typeof data.value !== 'number') return;
+//            if (data.assetId === 'room_1') {
+//                const t = THREE.MathUtils.clamp((data.value - 15) / 35, 0, 1);
+//                targetScale = 0.6 + t * 1.4;
+//                spinSpeed = 0.005 + t * 0.04;
+//                lastRoomTelemetryAt = Date.now();
+//                isStale = false;
+//                updateBedroomTelemetry(data.value);
+//            }
+//        } catch (err) {
+//            console.warn('Could not parse telemetry JSON:', err);
+//        }
+//    });
 
-        if (data.assetId === 'room_1') {
-            const t = THREE.MathUtils.clamp((data.value - 15) / 35, 0, 1);
-            targetScale = 0.6 + t * 1.4;
-            spinSpeed = 0.005 + t * 0.04;
-            updateBedroomTelemetry(data.value);
-            // lastRoomTelemetryAt = Date.now();
-            // isStale = false;
+//    client.on('error', (err) => {
+//        console.error('MQTT client error:', err);
+//    });
+//} else {
+//    console.log('Running local browser simulator (no valid MQTT broker URL for this context).');
+//    startLocalSim();
+//}
 
-            // temperatureValue = data.value;
-            // updateTemperatureLabel(temperatureValue);
-            // if (data.value <= TEMP_CRITICAL_F) {
-            //     cube.material.color.copy(COLOR_CRITICAL);
-            //     temperatureComfort = "TOO COLD";
-            // } else if (data.value <= TEMP_WARNING_F) {
-            //     cube.material.color.copy(COLOR_WARNING);
-            //     temperatureComfort = "A LITTLE COLD";
-            // } else {
-            //     cube.material.color.copy(COLOR_NORMAL);
-            //     temperatureComfort = "JUST RIGHT";
-            // }
-            // console.log("comfort " + temperatureComfort);
-            // updateComfortLabel(temperatureComfort);
-       
-        }
-    } catch (err) {
-        console.warn('Could not parse telemetry JSON:', err);
-    }
-});
-
-client.on('error', (err) => {
-    console.error('MQTT client error:', err);
-});
-
-//#endregion
+////#endregion
 
 //#region Foundation
 const scene = new THREE.Scene();
@@ -315,8 +308,6 @@ function animate() {
 }
 animate();
 
-let simTimerId = null;
-
 function injectRoomTemp(tempF) {
     lastRoomTelemetryAt = Date.now();
     isStale = false;
@@ -449,29 +440,29 @@ createDebugBar();
 //#region Deploy
 
 //let fallbackTimerId = null;
-console.log('BROKER URL ' + BROKER_URL);
-const isHttpsPage = window.location.protocol === 'https:';
-const isInsecureWs = BROKER_URL.startsWith('ws://');
+//console.log('BROKER URL ' + BROKER_URL);
+//const isHttpsPage = window.location.protocol === 'https:';
+//const isInsecureWs = BROKER_URL.startsWith('ws://');
 
-if (BROKER_URL && !(isHttpsPage && isInsecureWs)) {
-    const client = mqtt.connect(BROKER_URL, {
-        clientId: `bedroom_twin_${Math.random().toString(16).slice(2, 8)}`,
-        reconnectPeriod: 2000,
-        clean: true,
-    });
+//if (BROKER_URL && !(isHttpsPage && isInsecureWs)) {
+//    const client = mqtt.connect(BROKER_URL, {
+//        clientId: `bedroom_twin_${Math.random().toString(16).slice(2, 8)}`,
+//        reconnectPeriod: 2000,
+//        clean: true,
+//    });
 
-    client.on('connect', () => {
-        client.subscribe(TOPIC, { qos: 0 });
-    });
+//    client.on('connect', () => {
+//        client.subscribe(TOPIC, { qos: 0 });
+//    });
 
-    client.on('message', (_topic, payload) => {
-        handleTelemetryMessage(payload.toString());
-    });
-} else {
-    // No VITE_MQTT_URL configured (such as a standalone Netlify demo): run browser fallback
-    //startFallbackSimulator();
-    startLocalSim();
-}
+//    client.on('message', (_topic, payload) => {
+//        handleTelemetryMessage(payload.toString());
+//    });
+//} else {
+//    // No VITE_MQTT_URL configured (such as a standalone Netlify demo): run browser fallback
+//    //startFallbackSimulator();
+//    startLocalSim();
+//}
 
 //function startFallbackSimulator() {
 //    if (fallbackTimerId !== null) return;
@@ -530,6 +521,59 @@ function toggleLocalSim() {
 }
 
 
+
+//#endregion
+
+//#region Client Callbacks
+const isHttpsPage = window.location.protocol === 'https:';
+const isInsecureWs = BROKER_URL.startsWith('ws://');
+const shouldConnectMqtt = Boolean(BROKER_URL) && !(isHttpsPage && isInsecureWs);
+console.log("should connect mqtt " + shouldConnectMqtt);
+if (shouldConnectMqtt) {
+    const client = mqtt.connect(BROKER_URL, {
+        clientId: `bedroom_twin_${Math.random().toString(16).slice(2, 8)}`,
+        reconnectPeriod: 1500,
+        clean: true,
+    });
+
+    client.on('connect', () => {
+        console.log('Connected to MQTT over WebSockets:', BROKER_URL);
+        client.subscribe(TOPIC, (err) => {
+            if (err) {
+                console.error('Subscribe error:', err);
+            } else {
+                console.log('Subscribed to:', TOPIC);
+            }
+        });
+    });
+
+    client.on('message', (topic, payload) => {
+        console.log('MQTT message on', topic, ':', payload.toString());
+
+        try {
+            const data = JSON.parse(payload.toString());
+            if (!data || typeof data.value !== 'number') return;
+
+            if (data.assetId === 'room_1') {
+                const t = THREE.MathUtils.clamp((data.value - 15) / 35, 0, 1);
+                targetScale = 0.6 + t * 1.4;
+                spinSpeed = 0.005 + t * 0.04;
+                lastRoomTelemetryAt = Date.now();
+                isStale = false;
+                updateBedroomTelemetry(data.value);
+            }
+        } catch (err) {
+            console.warn('Could not parse telemetry JSON:', err);
+        }
+    });
+
+    client.on('error', (err) => {
+        console.error('MQTT client error:', err);
+    });
+} else {
+    console.log('Running local browser simulator (no valid MQTT broker URL for this context).');
+    startLocalSim();
+}
 
 //#endregion
 
