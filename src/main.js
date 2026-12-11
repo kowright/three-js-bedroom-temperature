@@ -448,9 +448,12 @@ createDebugBar();
 
 //#region Deploy
 
-let fallbackTimerId = null;
+//let fallbackTimerId = null;
 console.log('BROKER URL ' + BROKER_URL);
-if (BROKER_URL) {
+const isHttpsPage = window.location.protocol === 'https:';
+const isInsecureWs = BROKER_URL.startsWith('ws://');
+
+if (BROKER_URL && !(isHttpsPage && isInsecureWs)) {
     const client = mqtt.connect(BROKER_URL, {
         clientId: `bedroom_twin_${Math.random().toString(16).slice(2, 8)}`,
         reconnectPeriod: 2000,
@@ -470,25 +473,25 @@ if (BROKER_URL) {
     startLocalSim();
 }
 
-function startFallbackSimulator() {
-    if (fallbackTimerId !== null) return;
+//function startFallbackSimulator() {
+//    if (fallbackTimerId !== null) return;
 
-    const sampleTemps = [71.2, 41.5, 35.4, 68.8];
-    let idx = 0;
+//    const sampleTemps = [71.2, 41.5, 35.4, 68.8];
+//    let idx = 0;
 
-    const pushSample = () => {
-        const tempF = sampleTemps[idx];
-        idx = (idx + 1) % sampleTemps.length;
-        lastRoomTelemetryAt = Date.now();
-        isStale = false;
-        updateBedroomTelemetry(tempF);
-    };
+//    const pushSample = () => {
+//        const tempF = sampleTemps[idx];
+//        idx = (idx + 1) % sampleTemps.length;
+//        lastRoomTelemetryAt = Date.now();
+//        isStale = false;
+//        updateBedroomTelemetry(tempF);
+//    };
 
-    pushSample();
-    fallbackTimerId = setInterval(pushSample, 2500);
+//    pushSample();
+//    fallbackTimerId = setInterval(pushSample, 2500);
     
-    buttonEl.textContent = 'Stop Sim';
-}
+//    buttonEl.textContent = 'Stop Sim';
+//}
 
 function syncSimButtonLabel() {
     if (!simBtnEl) return;
